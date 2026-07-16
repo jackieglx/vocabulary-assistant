@@ -1,0 +1,1 @@
+export const reviewKeys = { all:['reviews'] as const, due:()=>['reviews','due'] as const, dueCount:()=>['reviews','due-count'] as const, stats:()=>['reviews','stats'] as const, history:(query:string)=>['reviews','history',query] as const }

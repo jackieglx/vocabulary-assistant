@@ -1,0 +1,3 @@
+import { apiClient } from '../../../shared/api/apiClient'
+import type { DueReviewItem, ReviewHistoryItem, ReviewPage, ReviewRating, ReviewStats, SubmitReviewResponse } from '../types'
+export const reviewApi = { due: () => apiClient<ReviewPage<DueReviewItem>>('/reviews/due?page=0&size=1&sort=nextReviewAt,asc'), dueCount: () => apiClient<{count:number}>('/reviews/due/count'), submit: (id:number,rating:ReviewRating) => apiClient<SubmitReviewResponse>(`/reviews/${id}`,{method:'POST',body:JSON.stringify({rating})}), stats: () => apiClient<ReviewStats>('/reviews/stats'), history: (query:string) => apiClient<ReviewPage<ReviewHistoryItem>>(`/reviews/history?${query}`) }

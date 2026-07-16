@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test'
+
+const word = `e2e-word-${Date.now()}`
+const phrase = `e2e-phrase-${Date.now()}`
+
+test('creates, upserts, searches, filters, edits and deletes isolated vocabulary through the real stack', async ({ page }) => {
+  await page.goto('/vocabulary/new')
+  await page.getByLabel('词汇 / 词组').fill(word)
+  await page.getByLabel('中文释义').fill('端到端测试词汇')
+  await page.getByRole('button', { name: '创建并记录查询' }).click()
+  await expect(page.getByText('查询次数').locator('..')).toContainText('1')
+  await page.goto('/vocabulary/new')
+  await page.getByLabel('词汇 / 词组').fill(word)
+  await page.getByLabel('中文释义').fill('端到端测试词汇')
+  await page.getByRole('button', { name: '创建并记录查询' }).click()
+  await expect(page.getByText('查询次数').locator('..')).toContainText('2')
+  await page.getByRole('link', { name: '编辑' }).click()
+  await page.getByLabel('英文例句').fill('An isolated e2e example.')
+  await page.getByRole('button', { name: '保存修改' }).click()
+  await expect(page.getByText('英文例句').locator('..')).toContainText('isolated e2e')
+  await page.getByRole('button', { name: '删除' }).click()
+  await page.getByRole('button', { name: '取消' }).click()
+  await expect(page.getByRole('heading', { name: `${word} WORD` })).toBeVisible()
+
+  await page.goto(`/vocabulary?keyword=${word}&termType=WORD`)
+  await expect(page.getByRole('link', { name: word })).toBeVisible()
+  await page.goto('/vocabulary/new')
+  await page.getByLabel('词汇 / 词组').fill(phrase)
+  await page.getByLabel('类型').selectOption('PHRASE')
+  await page.getByLabel('中文释义').fill('端到端测试词组')
+  await page.getByRole('button', { name: '创建并记录查询' }).click()
+  await page.goto(`/vocabulary?keyword=${phrase}&termType=PHRASE`)
+  await page.getByRole('link', { name: phrase }).click()
+  await page.getByRole('button', { name: '删除' }).click()
+  await page.getByRole('button', { name: '永久删除' }).click()
+
+  await page.goto(`/vocabulary?keyword=${word}&termType=WORD`)
+  await page.getByRole('link', { name: word }).click()
+  const oldUrl = page.url()
+  await page.getByRole('button', { name: '删除' }).click()
+  await page.getByRole('button', { name: '永久删除' }).click()
+  await expect(page).toHaveURL(/\/vocabulary$/)
+  await page.goto(oldUrl)
+  await expect(page.getByText('未找到词条')).toBeVisible()
+})

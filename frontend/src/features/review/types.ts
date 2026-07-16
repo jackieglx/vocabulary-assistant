@@ -1,0 +1,10 @@
+import type { TermType } from '../vocabulary/types'
+export type ReviewRating = 'AGAIN' | 'HARD' | 'GOOD' | 'EASY'
+export type ReviewStatus = 'NEW' | 'LEARNING' | 'REVIEWING' | 'MASTERED'
+export const reviewStatusLabels: Record<ReviewStatus, string> = { NEW: '新词', LEARNING: '学习中', REVIEWING: '复习中', MASTERED: '已掌握' }
+export type DueReviewItem = { id:number; term:string; termType:TermType; phonetic:string|null; partOfSpeech:string|null; meaningZh:string; exampleEn:string|null; exampleZh:string|null; reviewStatus:ReviewStatus; familiarityLevel:number; reviewCount:number; correctCount:number; incorrectCount:number; consecutiveCorrectCount:number; lastReviewedAt:string|null; nextReviewAt:string }
+export type ReviewPage<T> = { content:T[]; page:number; size:number; totalElements:number; totalPages:number }
+export type SubmitReviewResponse = { vocabularyItemId:number; term:string; rating:ReviewRating; previousStatus:ReviewStatus; newStatus:ReviewStatus; previousFamiliarityLevel:number; newFamiliarityLevel:number; reviewCount:number; correctCount:number; incorrectCount:number; consecutiveCorrectCount:number; lastReviewedAt:string; nextReviewAt:string }
+export type ReviewStats = { totalVocabulary:number; dueNow:number; newCount:number; learningCount:number; reviewingCount:number; masteredCount:number; reviewedToday:number; againToday:number; hardToday:number; goodToday:number; easyToday:number; correctToday:number; incorrectToday:number }
+export type ReviewHistoryItem = { id:number; vocabularyItemId:number; term:string; termType:TermType; rating:ReviewRating; previousStatus:ReviewStatus; newStatus:ReviewStatus; previousFamiliarityLevel:number; newFamiliarityLevel:number; previousConsecutiveCorrectCount:number; newConsecutiveCorrectCount:number; reviewedAt:string; nextReviewAt:string }
+export type ReviewSession = { startedAt:string; completedAt:string; reviewedCount:number; againCount:number; hardCount:number; goodCount:number; easyCount:number; correctCount:number; incorrectCount:number; remainingDueCount:number }

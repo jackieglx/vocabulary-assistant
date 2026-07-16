@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -25,9 +26,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     ResponseEntity<ApiError> typeMismatch(MethodArgumentTypeMismatchException exception, HttpServletRequest request) {
-        String code = "termType".equals(exception.getName()) ? "INVALID_TERM_TYPE" : "VALIDATION_ERROR";
+        String code = "termType".equals(exception.getName()) ? "INVALID_TERM_TYPE"
+            : "rating".equals(exception.getName()) && request.getRequestURI().startsWith("/api/reviews/") ? "INVALID_REVIEW_RATING"
+            : "VALIDATION_ERROR";
         return response(HttpStatus.BAD_REQUEST, code, "Invalid request parameter", request,
             List.of(new ApiError.FieldError(exception.getName(), "invalid value")));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ResponseEntity<ApiError> unreadable(HttpMessageNotReadableException exception, HttpServletRequest request) {
+        String code = request.getRequestURI().startsWith("/api/reviews/") ? "INVALID_REVIEW_RATING" : "VALIDATION_ERROR";
+        return response(HttpStatus.BAD_REQUEST, code, "Invalid request body", request, List.of());
     }
 
     @ExceptionHandler(VocabularyItemNotFoundException.class)

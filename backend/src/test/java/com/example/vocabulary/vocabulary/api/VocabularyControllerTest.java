@@ -3,6 +3,7 @@ package com.example.vocabulary.vocabulary.api;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -35,5 +36,14 @@ class VocabularyControllerTest {
         mockMvc.perform(post("/api/vocabulary-items").contentType(MediaType.APPLICATION_JSON).content("{\"term\":\"unwind\",\"termType\":\"WORD\",\"meaningZh\":\"放松\"}"))
             .andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(1)).andExpect(jsonPath("$.created").value(true));
     }
+    @Test void detail_includes_read_only_review_defaults() throws Exception {
+        Instant now = Instant.parse("2026-07-15T20:30:00Z");
+        when(service.getById(1L)).thenReturn(new VocabularyItemResult(1L, "unwind", "unwind", TermType.WORD, null, "verb", "放松", null, null, 1, now, now, now, now, true));
+        mockMvc.perform(get("/api/vocabulary-items/1"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.reviewStatus").value("NEW"))
+            .andExpect(jsonPath("$.familiarityLevel").value(0)).andExpect(jsonPath("$.reviewCount").value(0))
+            .andExpect(jsonPath("$.correctCount").value(0)).andExpect(jsonPath("$.incorrectCount").value(0))
+            .andExpect(jsonPath("$.consecutiveCorrectCount").value(0)).andExpect(jsonPath("$.lastReviewedAt").doesNotExist())
+            .andExpect(jsonPath("$.nextReviewAt").value(now.toString()));
+    }
 }
-

@@ -126,6 +126,7 @@ public class VocabularyApplicationService {
         return new VocabularyItemResult(item.getId(), item.getTerm(), item.getNormalizedTerm(), item.getTermType(),
             item.getPhonetic(), item.getPartOfSpeech(), item.getMeaningZh(), item.getExampleEn(), item.getExampleZh(),
             item.getQueryCount(), item.getFirstQueriedAt(), item.getLastQueriedAt(), item.getCreatedAt(),
-            item.getUpdatedAt(), created);
+            item.getUpdatedAt(), created, item.getReviewStatus(), item.getFamiliarityLevel(), item.getReviewCount(),
+            item.getCorrectCount(), item.getIncorrectCount(), item.getConsecutiveCorrectCount(), item.getLastReviewedAt(), item.getNextReviewAt());
     }
 }

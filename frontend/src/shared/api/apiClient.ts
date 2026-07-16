@@ -4,10 +4,12 @@ const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '/api').replace(/\/$/, '')
 
 export async function apiClient<T>(path: string, init: RequestInit = {}): Promise<T> {
   const controller = new AbortController()
-  const timeout = window.setTimeout(() => controller.abort(), 12_000)
+  const timeout = globalThis.setTimeout(() => controller.abort(), 12_000)
   const requestId = crypto.randomUUID()
   try {
-    const response = await fetch(`${baseUrl}${path}`, {
+    const target = `${baseUrl}${path}`
+    const origin = globalThis.location?.origin ?? 'http://localhost'
+    const response = await globalThis.fetch(baseUrl.startsWith('http') ? target : new URL(target, origin).toString(), {
       ...init,
       signal: init.signal ?? controller.signal,
       credentials: 'same-origin',
@@ -23,5 +25,5 @@ export async function apiClient<T>(path: string, init: RequestInit = {}): Promis
   } catch (error) {
     if (error instanceof ApiError) throw error
     throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: error instanceof DOMException && error.name === 'AbortError' ? 'The request timed out' : 'Network request failed', requestId })
-  } finally { window.clearTimeout(timeout) }
+  } finally { globalThis.clearTimeout(timeout) }
 }
