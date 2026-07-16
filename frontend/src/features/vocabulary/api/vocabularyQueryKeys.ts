@@ -1,0 +1,2 @@
+import type { VocabularyFilters } from '../types'
+export const vocabularyKeys = { all: ['vocabulary'] as const, lists: () => [...vocabularyKeys.all, 'list'] as const, list: (filters: VocabularyFilters) => [...vocabularyKeys.lists(), filters] as const, details: () => [...vocabularyKeys.all, 'detail'] as const, detail: (id: number) => [...vocabularyKeys.details(), id] as const, recent: () => [...vocabularyKeys.all, 'recent'] as const, dashboard: () => [...vocabularyKeys.all, 'dashboard'] as const }

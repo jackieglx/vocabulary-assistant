@@ -1,0 +1,4 @@
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { CreateVocabularyPage, DashboardPage, EditVocabularyPage, NotFoundPage, VocabularyDetailPage, VocabularyListPage } from '../features/vocabulary/pages/VocabularyPages'
+function Layout() { return <><header><Link className="brand" to="/">Vocabulary Assistant</Link><nav aria-label="主导航"><Link to="/">仪表盘</Link><Link to="/vocabulary">词汇库</Link><Link to="/vocabulary/new">新增词汇</Link></nav></header><main><Routes><Route path="/" element={<DashboardPage />} /><Route path="/vocabulary" element={<VocabularyListPage />} /><Route path="/vocabulary/new" element={<CreateVocabularyPage />} /><Route path="/vocabulary/:id" element={<VocabularyDetailPage />} /><Route path="/vocabulary/:id/edit" element={<EditVocabularyPage />} /><Route path="*" element={<NotFoundPage />} /></Routes></main></> }
+export function AppRouter() { return <BrowserRouter><Layout /></BrowserRouter> }
